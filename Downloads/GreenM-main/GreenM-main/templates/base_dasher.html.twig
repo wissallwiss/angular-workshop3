@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr" class="expanded">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard - Green Market{% endblock %}</title>
+    
+    <!-- Google Fonts - Public Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Tabler Icons Webfont -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    
+    <!-- Simplebar CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simplebar@latest/dist/simplebar.min.css">
+    
+    <!-- Dasher UI Styles -->
+    <style>
+        :root {
+            --font-public-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            /* Couleurs harmonisées avec Fruitables (vert organique) */
+            --primary: #198754; /* Vert Fruitables */
+            --primary-light: #20c997;
+            --primary-dark: #157347;
+            --primary-100: #d1e7dd;
+            --primary-200: #a3cfbb;
+            --secondary: #6c757d;
+            --success: #198754;
+            --info: #0dcaf0;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray-50: #fcfdfd;
+            --gray-100: #f9fafb;
+            --gray-200: #f4f6f8;
+            --gray-300: #dfe3e8;
+            --gray-600: #637381;
+            --gray-700: #454f5b;
+            --gray-800: #1c252e;
+            --gray-900: #141a21;
+            --white: #ffffff;
+            --green-light: #d4edda;
+            --green-dark: #0f5132;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-public-sans);
+            background-color: var(--gray-50);
+            overflow-x: hidden;
+            color: var(--gray-800);
+        }
+        
+        /* Sidebar Styles - Dasher UI Design */
+        .navbar-vertical {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--gray-50);
+            border-right: 1px dashed var(--gray-300);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        body.collapsed .navbar-vertical {
+            width: 80px;
+        }
+        
+        .brand-logo {
+            padding: 1.5rem;
+            border-bottom: 1px dashed var(--gray-300);
+            position: sticky;
+            top: 0;
+            background: var(--gray-50);
+            z-index: 10;
+        }
+        
+        .brand-logo a {
+            text-decoration: none;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .brand-logo img {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .site-logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        
+        /* Sidebar Toggle */
+        .sidebar-toggle {
+            cursor: pointer;
+            padding: 0.75rem;
+            border: none;
+            background: none;
+            color: var(--gray-600);
+            transition: all 0.2s;
+        }
+        
+        .sidebar-toggle:hover {
+            color: var(--gray-900);
+        }
+        
+        /* Navigation Menu */
+        .navbar-nav {
+            padding: 1rem 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .nav-item {
+            margin-bottom: 0.25rem;
+        }
+        
+        .nav-link {
+            padding: 0.75rem 1.5rem;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-link:hover {
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+        }
+        
+        .nav-link.active {
+            background-color: var(--primary-100);
+            color: var(--primary-dark);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .nav-icon {
+            width: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-heading {
+            padding: 1rem 1.5rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-line {
+            margin: 0.5rem 1.5rem;
+            border-color: var(--gray-300);
+            border-style: dashed;
+        }
+        
+        /* User Profile Section */
+        .upgrade-ui {
+            padding: 1.5rem;
+            margin-top: auto;
+            border-top: 1px dashed var(--gray-300);
+            position: sticky;
+            bottom: 0;
+            background: var(--gray-50);
+        }
+        
+        .upgrade-ui .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        /* Content Area */
+        #content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        body.collapsed #content {
+            margin-left: 80px;
+        }
+        
+        /* Navbar Glass Effect */
+        .navbar-glass {
+            background: transparent;
+            backdrop-filter: blur(6px);
+            border-bottom: 1px dashed var(--gray-300);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1034;
+            width: calc(100% - 280px);
+        }
+        
+        body.collapsed .navbar-glass {
+            width: calc(100% - 80px);
+        }
+        
+        .navbar-glass .btn {
+            border: none;
+            background: transparent;
+        }
+        
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .btn-icon:hover {
+            background-color: var(--gray-100);
+        }
+        
+        /* Custom Container */
+        .custom-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Card Styles */
+        .card-lg {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Table Styles */
+        .table thead th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: var(--gray-600);
+        }
+        
+        .table tbody tr {
+            transition: background-color 0.2s;
+        }
+        
+        .table tbody tr:hover {
+            background-color: var(--gray-50);
+        }
+        
+        /* Badge Styles */
+        .badge {
+            padding: 0.5em 0.75em;
+            font-weight: 500;
+        }
+        
+        /* Button Styles */
+        .btn {
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Form Styles */
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid var(--gray-300);
+            transition: all 0.2s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+        }
+        
+        /* Product Card Hover Effect */
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+        }
+        
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #c8fad6 0%, #a8f5c4 100%);
+        }
+        
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #cafdf5 0%, #a5f9f0 100%);
+        }
+        
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #fff5cc 0%, #ffe699 100%);
+        }
+        
+        .text-success-emphasis {
+            color: #118d57;
+        }
+        
+        .text-info-emphasis {
+            color: #006c9c;
+        }
+        
+        .text-warning-emphasis {
+            color: #b76e00;
+        }
+        
+        .text-danger-emphasis {
+            color: #b71d18;
+        }
+        
+        /* Collapsed State */
+        body.collapsed .nav-text,
+        body.collapsed .site-logo-text,
+        body.collapsed .nav-heading {
+            display: none;
+        }
+        
+        body.collapsed .brand-logo {
+            padding: 1.5rem 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        body.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.75rem;
+        }
+        
+        @media (max-width: 991px) {
+            .navbar-vertical {
+                transform: translateX(-100%);
+            }
+            
+            #content {
+                margin-left: 0;
+            }
+            
+            .sidebar-open .navbar-vertical {
+                transform: translateX(0);
+            }
+        }
+    </style>
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="expanded">
+    <!-- Sidebar -->
+    <nav class="navbar-vertical" id="miniSidebar" data-simplebar>
+        <div class="brand-logo">
+            <a href="{{ path('app_produit_index') }}" class="d-none d-md-flex align-items-center gap-2 text-decoration-none">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="var(--primary)"/>
+                    <path d="M12 10L20 16L12 22V10Z" fill="white"/>
+                </svg>
+                <span class="site-logo-text">Dasher</span>
+            </a>
+            <a href="{{ path('app_produit_index') }}" class="d-md-none d-flex align-items-center justify-content-center text-decoration-none">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="var(--primary)"/>
+                    <path d="M12 10L20 16L12 22V10Z" fill="white"/>
+                </svg>
+            </a>
+        </div>
+        
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a href="{{ path('app_produit_index') }}" 
+                   class="nav-link {% if app.request.attributes.get('_route') starts with 'app_produit' %}active{% endif %}">
+                    <span class="nav-icon"><i class="ti ti-files"></i></span>
+                    <span class="text">Produits</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('app_catalogue_index') }}" 
+                   class="nav-link {% if app.request.attributes.get('_route') starts with 'app_catalogue' %}active{% endif %}">
+                    <span class="nav-icon"><i class="ti ti-shopping-bag"></i></span>
+                    <span class="text">Catalogue</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ path('app_login') }}" class="nav-link">
+                    <span class="nav-icon"><i class="ti ti-lock"></i></span>
+                    <span class="text">Connexion</span>
+                </a>
+            </li>
+            
+            <!-- Section PAGES -->
+            <li class="nav-item">
+                <div class="nav-heading">PAGES</div>
+                <hr class="nav-line">
+            </li>
+            
+            <li class="nav-item">
+                <a href="{{ path('app_catalogue_index') }}" class="nav-link">
+                    <span class="nav-icon"><i class="ti ti-file"></i></span>
+                    <span class="text">Pages</span>
+                    <span class="ms-auto"><i class="ti ti-chevron-down"></i></span>
+                </a>
+            </li>
+            
+            <!-- User Profile Section -->
+            <li class="nav-item">
+                <div class="upgrade-ui text-center">
+                <div class="avatar rounded-circle mb-3 bg-primary d-flex align-items-center justify-content-center text-white" style="width: 48px; height: 48px; margin: 0 auto;">
+                    <i class="ti ti-user fs-5"></i>
+                </div>
+                    <h5 class="mb-1 fs-6">Admin User</h5>
+                    <span class="text-secondary small d-block mb-3">Free Version - 1 Month</span>
+                    <a href="#" class="btn btn-primary btn-sm">Upgrade</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+    
+    <!-- Main Content -->
+    <div id="content" class="position-relative h-100">
+        <!-- Header -->
+        <nav class="navbar navbar-expand-lg navbar-glass">
+            <div class="container-fluid px-0">
+                <div class="d-flex align-items-center gap-4">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="ti ti-arrow-bar-left fs-5"></i>
+                    </button>
+                </div>
+                
+                <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
+                    <li>
+                        <button class="btn btn-white btn-icon">
+                            <i class="ti ti-search"></i>
+                            <small class="ms-1 d-none d-md-inline">⌘K</small>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="btn btn-white btn-icon position-relative">
+                            <i class="ti ti-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger mt-2 ms-n2" style="font-size: 0.65rem;">
+                                2<span class="visually-hidden">unread messages</span>
+                            </span>
+                        </button>
+                    </li>
+                    <li>
+                        <div class="dropdown">
+                            <button class="btn btn-white btn-icon p-0" type="button" data-bs-toggle="dropdown">
+                                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px;">
+                                    <i class="ti ti-user"></i>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end p-0" style="min-width: 280px;">
+                                <div class="d-flex gap-3 align-items-center border-bottom px-4 py-4">
+                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white" style="width: 48px; height: 48px;">
+                                        <i class="ti ti-user fs-5"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="mb-0 fs-5">Admin User</h4>
+                                        <p class="mb-0 text-secondary small">@admin</p>
+                                    </div>
+                                </div>
+                                <div class="p-3 d-flex flex-column gap-1">
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="#">
+                                        <i class="ti ti-user"></i>
+                                        <span>Profil</span>
+                                    </a>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="#">
+                                        <i class="ti ti-settings"></i>
+                                        <span>Paramètres</span>
+                                    </a>
+                                </div>
+                                <div class="border-top pt-3 px-4 pb-4">
+                                    <a href="{{ path('app_logout') }}" class="text-secondary d-flex align-items-center gap-2 text-decoration-none">
+                                        <i class="ti ti-logout"></i>
+                                        <span>Déconnexion</span>
+                                    </a>
+                                </div>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Page Content -->
+        <div class="custom-container">
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+            
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+            
+            {% block body %}{% endblock %}
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Simplebar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/simplebar@latest/dist/simplebar.min.js"></script>
+    
+    <!-- Sidebar Toggle Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const body = document.body;
+            const icon = sidebarToggle?.querySelector('i');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    body.classList.toggle('collapsed');
+                    
+                    // Change icon
+                    if (icon) {
+                        if (body.classList.contains('collapsed')) {
+                            icon.className = 'ti ti-arrow-bar-right fs-5';
+                        } else {
+                            icon.className = 'ti ti-arrow-bar-left fs-5';
+                        }
+                    }
+                });
+            }
+            
+            // Initialize Simplebar
+            if (document.getElementById('miniSidebar')) {
+                new SimpleBar(document.getElementById('miniSidebar'));
+            }
+        });
+    </script>
+    
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

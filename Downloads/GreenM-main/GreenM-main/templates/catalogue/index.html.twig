@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue des Produits{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <!-- Hero Section -->
+    <div class="text-center mb-5 py-5">
+        <h1 class="display-4 fw-bold text-primary mb-3">Notre Catalogue de Produits</h1>
+        <p class="lead text-muted">Découvrez notre sélection de produits frais et bio</p>
+    </div>
+
+    <!-- Formulaire de recherche et filtrage -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-body">
+            <form method="get" action="{{ path('app_catalogue_index') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Rechercher</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ search }}" placeholder="Nom ou description...">
+                </div>
+                <div class="col-md-3">
+                    <label for="type" class="form-label">Type</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Tous les types</option>
+                        <option value="Fruits" {{ type == 'Fruits' ? 'selected' : '' }}>Fruits</option>
+                        <option value="Légumes" {{ type == 'Légumes' ? 'selected' : '' }}>Légumes</option>
+                        <option value="Herbes" {{ type == 'Herbes' ? 'selected' : '' }}>Herbes</option>
+                        <option value="Épices" {{ type == 'Épices' ? 'selected' : '' }}>Épices</option>
+                        <option value="Autre" {{ type == 'Autre' ? 'selected' : '' }}>Autre</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="estBio" class="form-label">Bio</label>
+                    <select class="form-select" id="estBio" name="estBio">
+                        <option value="">Tous</option>
+                        <option value="1" {{ estBio == '1' ? 'selected' : '' }}>Bio uniquement</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="ti ti-search"></i>
+                        <span>Rechercher</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grille de produits -->
+    {% if produits|length > 0 %}
+        <div class="row g-4">
+            {% for produit in produits %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm product-card" 
+                         onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'"
+                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.1)'"
+                         style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;">
+                        {% if produit.image %}
+                            <img src="{{ asset('uploads/produits/' ~ produit.image) }}" 
+                                 class="card-img-top" 
+                                 alt="{{ produit.nom }}"
+                                 style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                 style="height: 200px;">
+                                <svg class="icon" style="width: 80px; height: 80px; color: #ccc;">
+                                    <use href="#package"></use>
+                                </svg>
+                            </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ produit.nom }}</h5>
+                            <p class="card-text text-muted small">
+                                {{ produit.description ? (produit.description|length > 100 ? produit.description|slice(0, 100) ~ '...' : produit.description) : 'Aucune description' }}
+                            </p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="h5 text-primary mb-0">{{ produit.prix }} €</span>
+                                    {% if produit.estBio %}
+                                        <span class="badge bg-success">Bio</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <small class="text-muted">
+                                        <span class="badge bg-secondary">{{ produit.type }}</span>
+                                        {% if produit.origine %}
+                                            <span class="ms-1">• {{ produit.origine }}</span>
+                                        {% endif %}
+                                    </small>
+                                    <small class="text-muted">
+                                        Stock: <span class="badge bg-success">{{ produit.stock }}</span>
+                                    </small>
+                                </div>
+                                <a href="{{ path('app_catalogue_show', {'id': produit.id}) }}" 
+                                   class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                                    <i class="ti ti-eye"></i>
+                                    <span>Voir les détails</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <h4>Aucun produit trouvé</h4>
+            <p>Essayez de modifier vos critères de recherche.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

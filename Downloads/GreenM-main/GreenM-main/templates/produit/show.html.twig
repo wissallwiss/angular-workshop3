@@ -1,0 +1,137 @@
+{% extends 'base_dasher.html.twig' %}
+
+{% block title %}Détails du Produit{% endblock %}
+
+{% block body %}
+<div>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Détails du Produit</h1>
+            <p class="text-muted mb-0">Informations complètes du produit</p>
+        </div>
+        <a href="{{ path('app_produit_index') }}" class="btn btn-outline-secondary d-flex align-items-center gap-2">
+            <i class="ti ti-arrow-left"></i>
+            <span>Retour</span>
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                {% if produit.image %}
+                    <img src="{{ asset('uploads/produits/' ~ produit.image) }}" 
+                         class="card-img-top" 
+                         alt="{{ produit.nom }}"
+                         style="height: 300px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                         style="height: 300px;">
+                        <svg class="icon" style="width: 100px; height: 100px; color: #ccc;">
+                            <use href="#package"></use>
+                        </svg>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">{{ produit.nom }}</h3>
+                    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" 
+                       class="btn btn-primary btn-sm d-flex align-items-center gap-2">
+                        <i class="ti ti-edit"></i>
+                        <span>Modifier</span>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <th>ID</th>
+                                <td>{{ produit.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nom</th>
+                                <td>{{ produit.nom }}</td>
+                            </tr>
+                            <tr>
+                                <th>Description</th>
+                                <td>{{ produit.description ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Prix</th>
+                                <td><strong>{{ produit.prix }} €</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Stock</th>
+                                <td>
+                                    <span class="badge {{ produit.stock > 0 ? 'bg-success' : 'bg-danger' }} fs-6">
+                                        {{ produit.stock }} unités
+                                    </span>
+                                    {% if produit.verifierDisponibilite() %}
+                                        <span class="text-success ms-2">✓ Disponible</span>
+                                    {% else %}
+                                        <span class="text-danger ms-2">✗ Rupture de stock</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Type</th>
+                                <td><span class="badge bg-secondary">{{ produit.type }}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Origine</th>
+                                <td>{{ produit.origine ?? '-' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Produit Bio</th>
+                                <td>
+                                    {% if produit.estBio %}
+                                        <span class="badge bg-success">Oui</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Non</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Date d'ajout</th>
+                                <td>{{ produit.dateAjout ? produit.dateAjout|date('d/m/Y H:i') : '-' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Formulaire pour ajouter du stock -->
+                    <div class="card border-0 shadow-sm mt-3">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0 d-flex align-items-center gap-2">
+                                <i class="ti ti-package text-primary"></i>
+                                Gestion du stock
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{{ path('app_produit_ajouter_stock', {'id': produit.id}) }}">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="quantite" class="form-label">Quantité à ajouter</label>
+                                        <input type="number" class="form-control" id="quantite" name="quantite" 
+                                               min="1" required>
+                                    </div>
+                                    <div class="col-md-6 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-success d-flex align-items-center gap-2">
+                                            <i class="ti ti-plus"></i>
+                                            <span>Ajouter au stock</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

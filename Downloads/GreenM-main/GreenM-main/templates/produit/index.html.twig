@@ -1,0 +1,174 @@
+{% extends 'base_dasher.html.twig' %}
+
+{% block title %}Gestion des Produits{% endblock %}
+
+{% block body %}
+<div>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Gestion du Catalogue Produits</h1>
+            <p class="text-muted mb-0">Administrez votre catalogue de produits</p>
+        </div>
+        <a href="{{ path('app_produit_new') }}" class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="ti ti-plus"></i>
+            <span>Nouveau Produit</span>
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <!-- Formulaire de recherche et filtrage -->
+    <div class="card card-lg mb-4 border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="ti ti-filter text-primary"></i>
+                Recherche et Filtres
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" action="{{ path('app_produit_index') }}" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Recherche</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ search }}" placeholder="Nom ou description...">
+                </div>
+                <div class="col-md-3">
+                    <label for="type" class="form-label">Type</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">Tous les types</option>
+                        <option value="Fruits" {{ type == 'Fruits' ? 'selected' : '' }}>Fruits</option>
+                        <option value="Légumes" {{ type == 'Légumes' ? 'selected' : '' }}>Légumes</option>
+                        <option value="Herbes" {{ type == 'Herbes' ? 'selected' : '' }}>Herbes</option>
+                        <option value="Épices" {{ type == 'Épices' ? 'selected' : '' }}>Épices</option>
+                        <option value="Autre" {{ type == 'Autre' ? 'selected' : '' }}>Autre</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="estBio" class="form-label">Bio</label>
+                    <select class="form-select" id="estBio" name="estBio">
+                        <option value="">Tous</option>
+                        <option value="1" {{ estBio == '1' ? 'selected' : '' }}>Bio</option>
+                        <option value="0" {{ estBio == '0' ? 'selected' : '' }}>Non-bio</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="ti ti-search"></i>
+                        <span>Filtrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau des produits -->
+    <div class="card card-lg border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 d-flex align-items-center gap-2">
+                <i class="ti ti-list text-primary"></i>
+                Liste des Produits
+            </h5>
+            <span class="badge bg-primary">{{ produits|length }} produit(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px;">Image</th>
+                            <th>Nom</th>
+                            <th>Type</th>
+                            <th>Prix</th>
+                            <th>Stock</th>
+                            <th>Origine</th>
+                            <th>Bio</th>
+                            <th style="width: 120px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produit in produits %}
+                            <tr>
+                                <td>
+                                    {% if produit.image %}
+                                        <img src="{{ asset('uploads/produits/' ~ produit.image) }}" 
+                                             alt="{{ produit.nom }}" 
+                                             style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                    {% else %}
+                                        <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                            <svg class="icon" style="width: 24px; height: 24px;"><use href="#package"></use></svg>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ produit.nom }}</td>
+                                <td>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary">{{ produit.type }}</span>
+                                </td>
+                                <td>
+                                    <strong class="text-primary">{{ produit.prix }} €</strong>
+                                </td>
+                                <td>
+                                    <span class="badge {{ produit.stock > 0 ? 'bg-success' : 'bg-danger' }} d-inline-flex align-items-center gap-1">
+                                        <i class="ti ti-{{ produit.stock > 0 ? 'check' : 'x' }}"></i>
+                                        {{ produit.stock }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ produit.origine ?? '-' }}</small>
+                                </td>
+                                <td>
+                                    {% if produit.estBio %}
+                                        <span class="badge bg-success d-inline-flex align-items-center gap-1">
+                                            <i class="ti ti-leaf"></i>
+                                            Bio
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Non-bio</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ path('app_produit_show', {'id': produit.id}) }}" 
+                                           class="btn btn-sm btn-outline-info" title="Voir">
+                                            <i class="ti ti-eye"></i>
+                                        </a>
+                                        <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" 
+                                           class="btn btn-sm btn-outline-primary" title="Modifier">
+                                            <i class="ti ti-edit"></i>
+                                        </a>
+                                        <form method="post" action="{{ path('app_produit_delete', {'id': produit.id}) }}" 
+                                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');" 
+                                              style="display: inline;">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                <i class="ti ti-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center">Aucun produit trouvé</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
